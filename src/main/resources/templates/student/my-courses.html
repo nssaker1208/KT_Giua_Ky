@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html
+  xmlns:th="http://www.thymeleaf.org"
+  xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+>
+  <head>
+    <meta charset="UTF-8" />
+    <title>Khóa Học Của Tôi</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-light">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+      <div class="container">
+        <a class="navbar-brand" th:href="@{/home}">Hệ Thống Đăng Ký Học Phần</a>
+        <div class="navbar-nav ms-auto">
+          <a class="nav-link text-info active" th:href="@{/enroll/my-courses}"
+            >Khóa học của tôi</a
+          >
+          <form th:action="@{/logout}" method="post" class="d-inline">
+            <button type="submit" class="btn btn-danger btn-sm ms-3">
+              Đăng xuất <span sec:authentication="name"></span>
+            </button>
+          </form>
+        </div>
+      </div>
+    </nav>
+
+    <div class="container mt-4">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Khóa Học Của Tôi (My Courses)</h2>
+        <a th:href="@{/home}" class="btn btn-outline-primary"
+          >Tiếp tục đăng ký môn khác</a
+        >
+      </div>
+
+      <div th:if="${param.success != null}" class="alert alert-success">
+        Bạn đã đăng ký học phần thành công!
+      </div>
+
+      <div
+        th:if="${#lists.isEmpty(enrollments)}"
+        class="alert alert-warning text-center"
+      >
+        Bạn chưa đăng ký khóa học nào. Hãy ra trang chủ để chọn môn nhé!
+      </div>
+
+      <table
+        th:unless="${#lists.isEmpty(enrollments)}"
+        class="table table-bordered table-hover bg-white shadow-sm"
+      >
+        <thead class="table-primary">
+          <tr>
+            <th>STT</th>
+            <th>Hình ảnh</th>
+            <th>Tên Học Phần</th>
+            <th>Số Tín Chỉ</th>
+            <th>Giảng Viên</th>
+            <th>Ngày Đăng Ký</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="enrollment, stat : ${enrollments}">
+            <td th:text="${stat.count}">1</td>
+            <td>
+              <img
+                th:src="${enrollment.course.image}"
+                alt="Image"
+                style="width: 80px; height: 50px; object-fit: cover"
+              />
+            </td>
+            <td
+              th:text="${enrollment.course.name}"
+              class="fw-bold text-primary"
+            >
+              Tên môn học
+            </td>
+            <td th:text="${enrollment.course.credits}">3</td>
+            <td th:text="${enrollment.course.lecturer}">Giảng viên A</td>
+            <td
+              th:text="${#temporals.format(enrollment.enrollDate, 'dd/MM/yyyy HH:mm')}"
+            >
+              01/01/2026
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </body>
+</html>
